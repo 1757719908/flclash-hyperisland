@@ -31,8 +31,9 @@ class _IslandItemsState extends ConsumerState<_IslandItems> {
   }
 
   Future<void> _load() async {
-    final metrics = await App().getIslandSelection();
-    final interval = await App().getIslandInterval();
+    final action = ref.read(systemActionProvider.notifier);
+    final metrics = await action.getIslandSelection();
+    final interval = await action.getIslandInterval();
     if (!mounted) return;
     setState(() {
       _metrics
@@ -64,7 +65,9 @@ class _IslandItemsState extends ConsumerState<_IslandItems> {
                 ..clear()
                 ..addAll(next),
             );
-            await App().setIslandSelection(next.toList());
+            await ref
+                .read(systemActionProvider.notifier)
+                .setIslandSelection(next.toList());
           },
         ),
       ),
@@ -79,7 +82,9 @@ class _IslandItemsState extends ConsumerState<_IslandItems> {
           final seconds = int.tryParse(value ?? '');
           if (seconds == null || seconds < 1 || seconds > 10) return;
           setState(() => _interval = seconds);
-          await App().setIslandInterval(seconds);
+          await ref
+              .read(systemActionProvider.notifier)
+              .setIslandInterval(seconds);
         },
         validator: (value) {
           final seconds = int.tryParse(value ?? '');
