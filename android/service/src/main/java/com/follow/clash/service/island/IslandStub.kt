@@ -12,6 +12,15 @@ import com.follow.clash.service.ServiceConfig
  * at the narrow width, centred.
  */
 object IslandStub {
+    @Volatile
+    private var uiVisible = false
+
+    fun setUiVisible(visible: Boolean) {
+        uiVisible = visible
+    }
+
+    fun isUiVisible(): Boolean = uiVisible
+
     /**
      * @param force true when called right after a disconnect: the last data frame is still
      * posted under the same notification id, so the isShowing guard would skip the refresh
@@ -19,6 +28,7 @@ object IslandStub {
      * with 未连接. App startup keeps force=false so an already-running service is left alone.
      */
     fun publish(context: Context, force: Boolean = false) {
+        if (!uiVisible) return
         // The setting has to win over the stub: turning the island off must remove the card
         // too, and stop() calls this after every disconnect. It is read from the persisted
         // copy because this also runs at process start, before Flutter has pushed anything
@@ -39,6 +49,11 @@ object IslandStub {
                 status = IslandPublisher.status(context),
             ),
         )
+    }
+
+    fun dismiss(context: Context) {
+        if (IslandPublisher.isConnectedFrameActive()) return
+        IslandPublisher.dismiss(context)
     }
 
     /**

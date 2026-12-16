@@ -1,15 +1,30 @@
 part of '../state.dart';
 
 @riverpod
-UpdateParams updateParams(Ref ref) {
+ConfigPatch updateParams(Ref ref) {
   final authentication = ref.watch(
     networkSettingProvider.select((state) => state.authentication),
   );
   final options = ref.watch(coreOptionsProvider);
+  final hostCredential = ref.watch(hostCredentialProvider);
+  final tunDisabled = ref.watch(
+    tunAuthorizationStateProvider.select((state) => state is TunDisabled),
+  );
+  final trafficStatistics = ref.watch(
+    appSettingProvider.select((state) => state.trafficStatistics),
+  );
+  final safeMode = ref.watch(safeModeProvider);
   return ref.watch(
     patchClashConfigProvider.select(
-      (state) => state.toUpdateParams(
+      (state) => configPatchOf(
+        effectiveConfigOf(
+          state,
+          trafficStatistics: trafficStatistics,
+          tunAllowed: !tunDisabled,
+          safeMode: safeMode,
+        ),
         authentication: authentication.credentials,
+        hostCredential: hostCredential,
         options: options,
       ),
     ),
@@ -35,26 +50,41 @@ CoreOptions coreOptions(Ref ref) {
     testUrl: testUrl,
     skipCertVerify: !checkCertificate,
     delayTestTimeout: delayTestTimeout,
-    mitmCapture: rsFeature && mitmCapture,
+    mitmCapture: mitmCapture,
   );
 }
 
 @riverpod
-({PatchClashConfig patchConfig, bool appendSystemDns, bool bypassPrivateRoute})
-setupPatch(Ref ref) {
-  return (
-    patchConfig: ref.watch(
-      patchClashConfigProvider.select((state) => state.setupOnly),
+ConfigInputs configInputs(Ref ref) {
+  final network = ref.watch(
+    networkSettingProvider.select(
+      (state) => (
+        appendSystemDns: state.appendSystemDns,
+        bypassPrivateRoute: state.bypassPrivateRoute,
+        authentication: state.authentication,
+      ),
     ),
-    appendSystemDns: ref.watch(
-      networkSettingProvider.select((state) => state.appendSystemDns),
+  );
+  return ConfigInputs(
+    patchConfig: ref.watch(patchClashConfigProvider),
+    appendSystemDns: network.appendSystemDns,
+    bypassPrivateRoute: network.bypassPrivateRoute,
+    authentication: network.authentication,
+    tailscale: ref.watch(tailscaleSettingProvider),
+  );
+}
+
+@riverpod
+ConfigInputs setupPatch(Ref ref) {
+  return ref.watch(
+    configInputsProvider.select(
+      (inputs) => inputs.copyWith(
+        patchConfig: inputs.patchConfig.setupOnly,
+        authentication: defaultAuthenticationProps,
+        // Android's VPN service takes it on its next start instead.
+        bypassPrivateRoute: system.isDesktop && inputs.bypassPrivateRoute,
+      ),
     ),
-    // Android's VPN service takes it on its next start instead.
-    bypassPrivateRoute:
-        system.isDesktop &&
-        ref.watch(
-          networkSettingProvider.select((state) => state.bypassPrivateRoute),
-        ),
   );
 }
 
@@ -82,8 +112,9 @@ TrayState trayState(Ref ref) {
       ),
     ),
   );
-  final groups = ref.watch(currentGroupsStateProvider).value;
-  final selectedMap = ref.watch(selectedMapProvider);
+  final groups = (trayPort?.listsGroups ?? false)
+      ? ref.watch(currentGroupsStateProvider).value
+      : const <Group>[];
   final safeMode = ref.watch(safeModeProvider);
   final suspended = ref.watch(suspendProvider);
   final hotKeys = _trayHotKeys(ref);
@@ -97,7 +128,10 @@ TrayState trayState(Ref ref) {
     isStart: isStart,
     suspended: isStart && suspended,
     groups: groups,
-    selectedMap: selectedMap,
+    selectedNames: {
+      for (final group in groups)
+        group.name: ?ref.watch(selectedProxyNameProvider(group.name)),
+    },
     showTrayTitle: appSetting.showTrayTitle,
     monochromeTrayIcon: appSetting.monochromeTrayIcon,
     safeMode: safeMode,
@@ -115,13 +149,17 @@ Map<HotAction, HotKeyAction> _trayHotKeys(Ref ref) {
   };
 }
 
-/// Measured delays of the proxies the tray lists, by group and then proxy
-/// name. Resolved like a proxy card, so a nested group shows its selection.
 @riverpod
-Map<String, Map<String, int>> trayDelays(Ref ref) {
-  final delayMap = ref.watch(delayDataSourceProvider);
+TrayDelays trayDelays(Ref ref) {
+  // Batches running delay results so the native menu does not rebuild per node.
+  Timer? refresh;
+  ref.listen(delayDataSourceProvider, (_, _) {
+    refresh ??= Timer(renderThrottleDuration, ref.invalidateSelf);
+  });
+  ref.onDispose(() => refresh?.cancel());
+  final delayMap = ref.read(delayDataSourceProvider);
   if (delayMap.isEmpty) {
-    return const {};
+    return const TrayDelays();
   }
   final groups = ref.watch(currentGroupsStateProvider).value;
   final allGroups = ref.watch(groupsProvider);
@@ -129,27 +167,66 @@ Map<String, Map<String, int>> trayDelays(Ref ref) {
   final defaultTestUrl = ref.watch(
     patchClashConfigProvider.select((state) => state.testUrl),
   );
-  final delays = <String, Map<String, int>>{};
+  final urlOf = <String, String>{};
+  final groupsByUrl = <String, List<Group>>{};
   for (final group in groups) {
-    final testUrl = group.testUrl.takeFirstValid([defaultTestUrl]);
-    final groupDelays = <String, int>{};
-    for (final proxy in group.all) {
+    final testUrl = urlOf[group.name] = group.testUrl.takeFirstValid([
+      defaultTestUrl,
+    ]);
+    (groupsByUrl[testUrl] ??= []).add(group);
+  }
+  final byUrl = <String, Map<String, int>>{};
+  for (final entry in groupsByUrl.entries) {
+    final testUrl = entry.key;
+    final urlGroups = entry.value;
+    final delays = byUrl[testUrl] = <String, int>{};
+    final raw = delayMap[testUrl];
+    if (raw != null && raw.isNotEmpty) {
+      var memberCount = 0;
+      for (final group in urlGroups) {
+        memberCount += group.all.length;
+      }
+      if (raw.length * urlGroups.length < memberCount) {
+        for (final item in raw.entries) {
+          final value = item.value;
+          if (value == null || value == 0) {
+            continue;
+          }
+          final name = item.key;
+          if (urlGroups.any((group) => isGroupMember(group, name))) {
+            delays[name] = value;
+          }
+        }
+      } else {
+        for (final group in urlGroups) {
+          for (final proxy in group.all) {
+            final name = proxy.name;
+            final value = raw[name];
+            if (value == null || value == 0) {
+              continue;
+            }
+            delays[name] = value;
+          }
+        }
+      }
+    }
+    for (final nested in allGroups) {
       final delay = computeProxyDelayState(
-        proxyName: proxy.name,
+        proxyName: nested.name,
         testUrl: testUrl,
         groups: allGroups,
         selectedMap: selectedMap,
         delayMap: delayMap,
       ).delay;
-      if (delay != 0) {
-        groupDelays[proxy.name] = delay;
+      if (delay != 0 &&
+          urlGroups.any((group) => isGroupMember(group, nested.name))) {
+        delays[nested.name] = delay;
+      } else {
+        delays.remove(nested.name);
       }
     }
-    if (groupDelays.isNotEmpty) {
-      delays[group.name] = groupDelays;
-    }
   }
-  return delays;
+  return TrayDelays(urlOf: urlOf, byUrl: byUrl);
 }
 
 @riverpod
@@ -157,10 +234,13 @@ TrayTitleState trayTitleState(Ref ref) {
   final showTrayTitle = ref.watch(
     appSettingProvider.select((state) => state.showTrayTitle),
   );
+  if (!showTrayTitle) {
+    return const TrayTitleState(showTrayTitle: false, traffic: Traffic());
+  }
   final traffic = ref.watch(
     trafficsProvider.select((state) => state.list.safeLast(const Traffic())),
   );
-  return TrayTitleState(showTrayTitle: showTrayTitle, traffic: traffic);
+  return TrayTitleState(showTrayTitle: true, traffic: traffic);
 }
 
 @riverpod
@@ -174,16 +254,36 @@ HotKeyAction getHotKeyAction(Ref ref, HotAction hotAction) {
 }
 
 @riverpod
+SetupParams setupParams(Ref ref) {
+  final hostCredential = ref.watch(hostCredentialProvider);
+  final safeMode = ref.watch(safeModeProvider);
+  return SetupParams(
+    selectedMap: ref.watch(selectedMapProvider),
+    options: ref.watch(coreOptionsProvider),
+    host: ref.watch(
+      patchClashConfigProvider.select(
+        (config) => hostSettingsOf(
+          config,
+          credential: hostCredential,
+          safeMode: safeMode,
+        ).toJson(),
+      ),
+    ),
+  );
+}
+
+@riverpod
 SharedState sharedState(Ref ref) {
   ref.watch(loadedLocaleProvider);
   final currentProfile = ref.watch(
     currentProfileProvider.select(
-      (state) => CurrentProfileSelectorState(
+      (state) => (
         label: state?.label ?? '',
-        selectedMap: state?.selectedMap ?? {},
+        currentGroupName: state?.currentGroupName,
       ),
     ),
   );
+  final currentProfileName = currentProfile.label;
   final appSetting = ref.watch(
     appSettingProvider.select(
       (state) => (
@@ -193,22 +293,14 @@ SharedState sharedState(Ref ref) {
       ),
     ),
   );
-  final currentProfileName = currentProfile.label;
-  final selectedMap = currentProfile.selectedMap;
-  final onlyStatisticsProxy = appSetting.onlyStatisticsProxy;
-  // Resolve the active node and its delay with the EXACT providers the dashboard
-  // uses. The previous code took currentProfile.currentGroupName / raw selectedMap,
-  // which can be empty or point at a group that is not in the visible list, so the
-  // island showed "-" / "—" even while the dashboard showed e.g. JP. Here we pick
-  // the same group the dashboard shows, then read its selected name (group.now,
-  // via selectedProxyNameProvider) and its delay (group -> group -> leaf via
-  // delayProvider with the group's OWN test URL, not the global fallback).
+  // Resolve the active group/node/delay with the same providers the proxies
+  // screen uses, so the island mirrors what the dashboard shows. Watching with
+  // an (possibly empty) key keeps Riverpod's dependency list stable across
+  // rebuilds; empty keys resolve to '' / 0.
   final visibleGroups = ref.watch(visibleGroupsStateProvider).value;
   final allGroups = ref.watch(currentGroupsStateProvider).value;
   final groups = visibleGroups.isNotEmpty ? visibleGroups : allGroups;
-  final watchedGroupName = ref.watch(
-    currentProfileProvider.select((state) => state?.currentGroupName),
-  );
+  final watchedGroupName = currentProfile.currentGroupName;
   final preferred = groups.where(
     (group) =>
         watchedGroupName != null &&
@@ -216,47 +308,37 @@ SharedState sharedState(Ref ref) {
         group.name == watchedGroupName,
   ).firstOrNull ?? groups.firstOrNull;
   final islandGroupName = preferred?.name ?? '';
-  final islandGroupTestUrl = preferred?.testUrl;
-  // Called unconditionally with the (possibly empty) key so Riverpod keeps a
-  // stable dependency list across rebuilds. Empty keys resolve to '' / 0.
   final islandNode = ref.watch(selectedProxyNameProvider(islandGroupName)) ?? '';
   final islandDelay = ref.watch(
-        delayProvider(proxyName: islandGroupName, testUrl: islandGroupTestUrl),
+        delayProvider(
+          proxyName: islandGroupName,
+          testUrl: preferred?.testUrl,
+        ),
       ) ??
       0;
-  final islandGroup = islandGroupName;
-  final islandNodeCount = islandGroup.isEmpty
+  final islandNodeCount = islandGroupName.isEmpty
       ? 0
-      : ref.watch(trayDelaysProvider)[islandGroup]?.length ?? 0;
-  // The island's highlight/action colors follow the app's current primary color.
-  // genColorScheme resolves the same seed the app theme uses, so changing the
-  // color in-app updates the island on the next sync.
+      : ref.watch(trayDelaysProvider).of(islandGroupName).length;
+  // The island's highlight color follows the app's current primary color.
   final brightness = ref.watch(currentBrightnessProvider);
   final islandColorRaw = ref
       .watch(genColorSchemeProvider(brightness))
       .primary
       .toARGB32();
-  // The alpha byte carries the app's light/dark mode to native: 0xFE = dark,
-  // 0xFF = light (also the default). The expanded card reads it to switch its
-  // background between black and white; the RGB primary is left untouched, so
-  // the highlight text stays the theme color and remains readable on both.
-  // The collapsed pill does not use bgInfo at all, so it keeps its system look.
+  // The alpha byte carries light/dark mode to native: 0xFE = dark, 0xFF = light.
   final islandColorArgb = (islandColorRaw & 0x00FFFFFF) |
       (brightness == Brightness.dark ? 0xFE000000 : 0xFF000000);
-  // Gson deserializes this field into a signed Kotlin Int via Integer.parseInt,
-  // which rejects values above 0x7FFFFFFF. An unsigned ARGB seed (e.g.
-  // 0xFF4C8DFF = 4283207167) would throw NumberFormatException and make
-  // syncState fail with "Invalid shared state", leaving the core disconnected.
-  // Send the signed 32-bit form, matching Kotlin's 0xFF4C8DFF.toInt().
+  // Gson deserializes into a signed Kotlin Int via Integer.parseInt, which
+  // rejects values above 0x7FFFFFFF. Send the signed 32-bit form.
   final islandColor = islandColorArgb > 0x7FFFFFFF
       ? islandColorArgb - 0x100000000
       : islandColorArgb;
   return SharedState(
     currentProfileName: currentProfileName,
-    onlyStatisticsProxy: onlyStatisticsProxy,
+    onlyStatisticsProxy: appSetting.onlyStatisticsProxy,
     showStopAction: appSetting.showStopAction,
     islandEnable: appSetting.islandEnable,
-    islandGroup: islandGroup,
+    islandGroup: islandGroupName,
     islandNode: islandNode,
     islandNodeCount: islandNodeCount,
     islandDelay: islandDelay,
@@ -264,11 +346,7 @@ SharedState sharedState(Ref ref) {
     stopText: currentAppLocalizations.stop,
     stopTip: currentAppLocalizations.stopVpn,
     startTip: currentAppLocalizations.startVpn,
-    localNetworkTip: currentAppLocalizations.localNetworkDeniedTip,
-    setupParams: SetupParams(
-      selectedMap: selectedMap,
-      options: ref.watch(coreOptionsProvider),
-    ),
+    setupParams: ref.watch(setupParamsProvider),
     vpnOptions: ref.watch(vpnOptionsProvider).value,
     mitm: ref.watch(
       patchClashConfigProvider.select((config) => config.mitm.enable),
@@ -326,7 +404,6 @@ Future<VpnOptions> vpnOptions(Ref ref) async {
   final tun = clashConfig.tun;
   return VpnOptions(
     enable: vpnSetting.enable && !safeMode,
-    stack: tun.stack.name,
     // VpnService.setHttpProxy cannot carry credentials, so an authenticated
     // mixed port is left to TUN instead of declared as the system proxy.
     systemProxy:

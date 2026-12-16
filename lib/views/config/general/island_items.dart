@@ -47,8 +47,6 @@ class _IslandItemsState extends ConsumerState<_IslandItems> {
   Widget build(BuildContext context) {
     final l10n = context.appLocalizations;
     if (!_loaded) return const SizedBox.shrink();
-    // 与其他设置项一样，用 generateGroup 让这几行连成一块（相邻行共享圆角/分隔线），
-    // 而不是每行走成各自独立的卡片。
     return generateGroup([
       ..._rows.map(
         (row) => ListItem.checkbox(
