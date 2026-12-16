@@ -98,6 +98,30 @@ class App extends AppIconSource {
     return methodChannel.invokeMethod<bool>('moveTaskToBack');
   }
 
+  /// Hyper Island: which data rows are shown and how often they rotate.
+  Future<bool> setIslandSelection(List<String> keys) async {
+    return await methodChannel.invokeMethod<bool>('setIslandSelection', keys) ??
+        false;
+  }
+
+  Future<List<String>> getIslandSelection() async {
+    final keys = await methodChannel.invokeListMethod<String>(
+      'getIslandSelection',
+    );
+    return keys ?? [];
+  }
+
+  Future<bool> setIslandInterval(int seconds) async {
+    return await methodChannel.invokeMethod<bool>('setIslandInterval', {
+          'seconds': seconds,
+        }) ??
+        false;
+  }
+
+  Future<int> getIslandInterval() async {
+    return await methodChannel.invokeMethod<int>('getIslandInterval') ?? 4;
+  }
+
   Future<List<Package>> getPackages() async {
     final packagesString = await methodChannel.invokeMethod<String>(
       'getPackages',

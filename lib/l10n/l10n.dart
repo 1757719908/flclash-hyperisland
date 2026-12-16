@@ -2097,6 +2097,72 @@ abstract class AppLocalizations {
   /// **'Stop button in notification'**
   String get showNotificationStopAction;
 
+  /// No description provided for @island.
+  ///
+  /// In en, this message translates to:
+  /// **'Xiaomi Hyper Island'**
+  String get island;
+
+  /// No description provided for @islandDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin FlClash\'s live stats to the Hyper Island on Xiaomi phones and tablets (HyperOS 2 or later).'**
+  String get islandDesc;
+
+  /// No description provided for @islandEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Show data on Hyper Island'**
+  String get islandEnable;
+
+  /// No description provided for @islandShowSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Island: real-time speed'**
+  String get islandShowSpeed;
+
+  /// No description provided for @islandShowConnections.
+  ///
+  /// In en, this message translates to:
+  /// **'Island: connection count'**
+  String get islandShowConnections;
+
+  /// No description provided for @islandShowTraffic.
+  ///
+  /// In en, this message translates to:
+  /// **'Island: traffic used'**
+  String get islandShowTraffic;
+
+  /// No description provided for @islandShowMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Island: mode and node'**
+  String get islandShowMode;
+
+  /// No description provided for @islandRows.
+  ///
+  /// In en, this message translates to:
+  /// **'Island data rows'**
+  String get islandRows;
+
+  /// No description provided for @islandInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotation interval'**
+  String get islandInterval;
+
+  /// No description provided for @islandIntervalDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Seconds between rows when more than one is selected, 1 to 10.'**
+  String get islandIntervalDesc;
+
+  /// No description provided for @islandIntervalError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number from 1 to 10'**
+  String get islandIntervalError;
+
   /// No description provided for @pureBlackMode.
   ///
   /// In en, this message translates to:

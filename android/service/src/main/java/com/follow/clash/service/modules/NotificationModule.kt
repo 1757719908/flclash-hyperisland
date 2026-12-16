@@ -6,6 +6,7 @@ import android.app.Service.STOP_FOREGROUND_REMOVE
 import android.content.Intent
 import android.os.Build
 import android.os.PowerManager
+import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import androidx.core.content.getSystemService
 import com.follow.clash.common.Components
@@ -20,39 +21,71 @@ import com.follow.clash.service.R
 import com.follow.clash.service.ServiceConfig
 import com.follow.clash.service.idleSpeedText
 import com.follow.clash.service.speedTexts
+import com.follow.clash.service.trafficFlow
+import com.follow.clash.service.island.IslandPublisher
+import com.follow.clash.service.island.IslandSelection
+import com.follow.clash.service.island.IslandState
+import com.follow.clash.service.island.IslandStub
+import com.follow.clash.service.models.IslandSnapshot
 import com.follow.clash.service.models.NotificationParams
+import com.follow.clash.service.models.Traffic
+import com.follow.clash.service.models.islandFrame
+import com.follow.clash.service.models.islandFullText
+import com.follow.clash.service.models.islandRow
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 
 private data class ExtendedNotificationParams(
-    val title: String,
-    val stopText: String,
-    val showStopAction: Boolean,
+    val params: NotificationParams,
     val contentText: String,
-)
+) {
+    val title: String get() = params.title
+    val stopText: String get() = params.stopText
+    val showStopAction: Boolean get() = params.showStopAction
+}
 
-private fun NotificationParams.extended(speedText: String) = ExtendedNotificationParams(
-    title,
-    stopText,
-    showStopAction,
-    speedText,
-)
+private fun NotificationParams.extended(speedText: String) =
+    ExtendedNotificationParams(this, speedText)
 
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class NotificationModule(
     private val service: Service,
     private val scope: CoroutineScope,
 ) : ServiceModule {
+    // 096's Core exposes traffic only as a watch flow; keep the latest numeric sample
+    // for the island's up/down rows while the text flow drives the foreground notification.
+    @Volatile
+    private var latestTraffic: Traffic = Traffic(0, 0)
+
+    private val connectedAt = SystemClock.elapsedRealtime()
+
+    @Volatile
+    private var islandShown = false
+
+    private var lastIslandFrameAt = 0L
+
     override fun start() {
         service.ensureNotificationChannel()
-        update(ServiceConfig.notificationParams.value.extended(idleSpeedText))
+        val initial = ServiceConfig.notificationParams.value
+        update(initial.extended(idleSpeedText))
+        scope.launch {
+            // Numeric traffic for the island, reopened whenever the statistics scope
+            // changes. Independent of the foreground notification's text flow.
+            ServiceConfig.notificationParams
+                .map { it.onlyStatisticsProxy }
+                .distinctUntilChanged()
+                .flatMapLatest { only -> trafficFlow(only) }
+                .collect { sample -> latestTraffic = sample }
+        }
         scope.launch {
             // Some ROMs, vivo's among them, drop updates posted behind the
             // keyguard, so unlocking restarts the loop to post once more.
@@ -69,13 +102,27 @@ internal class NotificationModule(
             }.collectLatest { screenOn ->
                 if (!screenOn) return@collectLatest
                 val params = ServiceConfig.notificationParams
-                params.map { it.onlyStatisticsProxy }
-                    .distinctUntilChanged()
-                    .flatMapLatest(::speedTexts)
-                    .combine(params) { speedText, current -> current.extended(speedText) }
-                    .distinctUntilChanged()
-                    .collect(::update)
+                combine(
+                    tickFlow(),
+                    params
+                        .map { it.onlyStatisticsProxy }
+                        .distinctUntilChanged()
+                        .flatMapLatest { only -> speedTexts(only) },
+                    params,
+                ) { _, speedText, current -> current.extended(speedText) }
+                    .collect { value ->
+                        // No distinctUntilChanged: the island must be re-posted on every
+                        // tick so a stale 未连接 frame from app startup is overwritten.
+                        update(value)
+                    }
             }
+        }
+    }
+
+    private fun tickFlow() = flow {
+        while (true) {
+            delay(1_000)
+            emit(Unit)
         }
     }
 
@@ -105,26 +152,88 @@ internal class NotificationModule(
 
     private val stopIntent by lazy { QuickAction.STOP.quickIntent.toPendingIntent }
 
+    private fun islandSnapshot(params: NotificationParams): IslandSnapshot {
+        // 096's Core has no single-shot traffic/total/connection-count calls, so the island
+        // only reads the up/down rows from the live watch; other rows come from params.
+        return IslandSnapshot(speed = latestTraffic, total = null, connections = -1)
+    }
+
     private fun update(params: ExtendedNotificationParams) {
-        service.startForeground(
-            with(notificationBuilder) {
-                setContentTitle(params.title)
-                setContentText(params.contentText)
-                clearActions()
-                if (params.showStopAction) {
-                    addAction(0, params.stopText, stopIntent)
-                }
-                build()
-            },
-        )
+        val notification = with(notificationBuilder) {
+            setContentTitle(params.title)
+            setContentText(params.contentText)
+            clearActions()
+            if (params.showStopAction) {
+                addAction(0, params.stopText, stopIntent)
+            }
+            build()
+        }
+        // The foreground notification stays exactly what it always was; the island is a
+        // second, separate notification that happens to sit on top of it.
+        service.startForeground(notification)
+        publishIsland(params.params)
+    }
+
+    private fun publishIsland(params: NotificationParams) {
+        if (!params.islandEnable) {
+            if (islandShown) {
+                islandShown = false
+                IslandPublisher.dismiss(service)
+            }
+            return
+        }
+        if (!IslandPublisher.canPublish(service)) {
+            if (islandShown) {
+                islandShown = false
+                IslandPublisher.dismiss(service)
+            }
+            IslandPublisher.hintUnavailable(service)
+            return
+        }
+        val now = SystemClock.elapsedRealtime()
+        if (lastIslandFrameAt != 0L && now - lastIslandFrameAt < ISLAND_FRAME_MILLIS) return
+        lastIslandFrameAt = now
+        val snapshot = islandSnapshot(params)
+        val selected = IslandSelection.read(service)
+        val elapsed = now - connectedAt
+        val rows = selected.map { islandRow(it, params, snapshot) }
+        val status = IslandPublisher.status(service)
+        val state = if (elapsed < CONNECTED_HOLD_MILLIS || rows.isEmpty()) {
+            IslandState.connected(selected, status, params.islandColor)
+        } else {
+            val intervalSeconds = IslandSelection.readInterval(service)
+            val span = if (rows.size > 1) intervalSeconds * 1_000L else 0L
+            val index = if (span == 0L) 0 else ((elapsed - CONNECTED_HOLD_MILLIS) / span).toInt()
+            IslandState.data(
+                islandFrame(rows, selected, index),
+                selected,
+                status,
+                params.islandColor,
+                fullText = islandFullText(rows, selected),
+            )
+        }
+        islandShown = true
+        IslandPublisher.show(service, state)
     }
 
     @Suppress("DEPRECATION")
     override fun stop() {
+        islandShown = false
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             service.stopForeground(STOP_FOREGROUND_REMOVE)
         } else {
             service.stopForeground(true)
         }
+        IslandPublisher.markDisconnected()
+        if (IslandStub.isUiVisible()) {
+            IslandStub.publish(service, force = true)
+        } else {
+            IslandStub.dismiss(service)
+        }
+    }
+
+    private companion object {
+        const val CONNECTED_HOLD_MILLIS = 6_000L
+        const val ISLAND_FRAME_MILLIS = 2_000L
     }
 }

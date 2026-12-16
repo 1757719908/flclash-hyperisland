@@ -1041,6 +1041,40 @@ class AppLocalizationsZh extends AppLocalizations {
   String get showNotificationStopAction => '通知栏显示停止按钮';
 
   @override
+  String get island => '小米超级岛';
+
+  @override
+  String get islandDesc =>
+      '在小米手机/平板的超级岛（焦点通知）上常驻显示 FlClash 主要数据，需 HyperOS 2 及以上。';
+
+  @override
+  String get islandEnable => '在超级岛显示数据';
+
+  @override
+  String get islandShowSpeed => '岛内显示实时网速';
+
+  @override
+  String get islandShowConnections => '岛内显示连接数';
+
+  @override
+  String get islandShowTraffic => '岛内显示已用流量';
+
+  @override
+  String get islandShowMode => '岛内显示模式与节点延迟';
+
+  @override
+  String get islandRows => '岛内显示数据项';
+
+  @override
+  String get islandInterval => '轮播间隔';
+
+  @override
+  String get islandIntervalDesc => '选择多项时每隔多少秒切换一项，1 到 10 秒。';
+
+  @override
+  String get islandIntervalError => '请输入 1 到 10 之间的数字';
+
+  @override
   String get pureBlackMode => '纯黑模式';
 
   @override

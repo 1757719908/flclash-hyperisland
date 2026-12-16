@@ -2,6 +2,9 @@ allprojects {
     repositories {
         google()
         mavenCentral()
+        // hiddenapibypass is on Maven Central; the Aliyun mirror is a fallback for
+        // networks that cannot reach repo1.maven.org directly.
+        maven("https://maven.aliyun.com/repository/public")
     }
 }
 

@@ -36,5 +36,17 @@
                 <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
             </intent-filter>
         </provider>
+
+        <!-- The Super Island's buttons carry an activity intent, which is the only intent
+             shape the system launches from a focus notification. It shows nothing: it flips
+             one data row in or out of the rotation and finishes. Exported because SystemUI
+             starts it from its own process. -->
+        <activity
+            android:name=".island.IslandToggleActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
     </application>
 </manifest>

@@ -48,13 +48,46 @@ Map<String, String> _bindgenEnvironment(BuildInput input) {
       '${llvmRoot.path}${Platform.pathSeparator}$name',
     );
     if (directory.existsSync() && directory.listSync().any(_isLibclang)) {
-      return {'LIBCLANG_PATH': directory.path};
+      final target = rustTargetTriple(input.config.code);
+      return {
+        'LIBCLANG_PATH': directory.path,
+        'BINDGEN_EXTRA_CLANG_ARGS': _bindgenArguments(llvmRoot, target),
+        'BINDGEN_EXTRA_CLANG_ARGS_${target.replaceAll('-', '_')}':
+            _bindgenArguments(llvmRoot, target),
+      };
     }
   }
   throw StateError(
     'No libclang under ${llvmRoot.path} (lib or lib64); the NDK Flutter '
     'passed cannot run bindgen for rquickjs',
   );
+}
+
+// A libclang taken from a pip wheel or a standalone LLVM build has no cc1
+// resource directory next to it, so clang cannot find its own builtin headers
+// (stdbool.h and friends) unless the NDK's directory is passed explicitly.
+String _bindgenArguments(Directory llvmRoot, String target) {
+  final root = llvmRoot.path.replaceAll('\\', '/');
+  final version = _clangResourceVersion(llvmRoot);
+  return '--sysroot=$root/sysroot '
+      '-I$root/sysroot/usr/include/$target'
+      '${version == null ? '' : ' -resource-dir=$root/lib/clang/$version'}';
+}
+
+String? _clangResourceVersion(Directory llvmRoot) {
+  final resourceRoot = Directory(
+    '${llvmRoot.path}${Platform.pathSeparator}lib'
+    '${Platform.pathSeparator}clang',
+  );
+  if (!resourceRoot.existsSync()) return null;
+  final versions = resourceRoot
+      .listSync()
+      .whereType<Directory>()
+      .map((entity) => entity.uri.pathSegments.where((part) => part.isNotEmpty).last)
+      .where((name) => int.tryParse(name) != null)
+      .toList()
+    ..sort((a, b) => int.parse(b).compareTo(int.parse(a)));
+  return versions.isEmpty ? null : versions.first;
 }
 
 bool _isLibclang(FileSystemEntity entity) {

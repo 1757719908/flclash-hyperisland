@@ -740,6 +740,12 @@ internal class ServiceStateMachine(private val host: ServiceStateHost) {
             stopText = state.stopText,
             onlyStatisticsProxy = state.onlyStatisticsProxy,
             showStopAction = state.showStopAction,
+            islandEnable = state.islandEnable,
+            islandGroup = state.islandGroup,
+            islandNode = state.islandNode,
+            islandNodeCount = state.islandNodeCount,
+            islandDelay = state.islandDelay,
+            islandColor = state.islandColor,
         )
     }
 }

@@ -37,3 +37,19 @@ internal fun speedTexts(
     }.onStart {
         emit(idleSpeedText)
     }
+
+/** Numeric traffic for the island's up/down rows, from the same Core watch. */
+internal fun trafficFlow(
+    onlyStatisticsProxy: Boolean,
+    watchTraffic: (Boolean, () -> Unit, (Long, Long) -> Unit) -> AutoCloseable = Core::watchTraffic,
+): Flow<Traffic> =
+    callbackFlow {
+        val watch = watchTraffic(onlyStatisticsProxy, { close(WatchLost()) }) { up, down ->
+            trySend(Traffic(up, down))
+        }
+        awaitClose { watch.close() }
+    }.retryWhen { error, _ ->
+        if (error !is WatchLost) GlobalState.log("Unable to read traffic: $error")
+        delay(REOPEN_DELAY_MILLIS)
+        true
+    }

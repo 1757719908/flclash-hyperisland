@@ -19,6 +19,12 @@ _SharedState _$SharedStateFromJson(Map<String, dynamic> json) => _SharedState(
   stopText: json['stopText'] as String,
   onlyStatisticsProxy: json['onlyStatisticsProxy'] as bool,
   showStopAction: json['showStopAction'] as bool? ?? true,
+  islandEnable: json['islandEnable'] as bool? ?? false,
+  islandGroup: json['islandGroup'] as String? ?? '',
+  islandNode: json['islandNode'] as String? ?? '',
+  islandNodeCount: (json['islandNodeCount'] as num?)?.toInt() ?? 0,
+  islandDelay: (json['islandDelay'] as num?)?.toInt() ?? 0,
+  islandColor: (json['islandColor'] as num?)?.toInt() ?? -11760129,
   mitm: json['mitm'] as bool? ?? false,
 );
 
@@ -32,5 +38,11 @@ Map<String, dynamic> _$SharedStateToJson(_SharedState instance) =>
       'stopText': instance.stopText,
       'onlyStatisticsProxy': instance.onlyStatisticsProxy,
       'showStopAction': instance.showStopAction,
+      'islandEnable': instance.islandEnable,
+      'islandGroup': instance.islandGroup,
+      'islandNode': instance.islandNode,
+      'islandNodeCount': instance.islandNodeCount,
+      'islandDelay': instance.islandDelay,
+      'islandColor': instance.islandColor,
       'mitm': instance.mitm,
     };

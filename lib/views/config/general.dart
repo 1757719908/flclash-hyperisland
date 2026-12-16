@@ -3,6 +3,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/features/form/form.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/providers/mitm.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/views/config/on_demand.dart';
@@ -15,6 +16,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 part 'general/overrides.dart';
 part 'general/port_form.dart';
+part 'general/island_items.dart';
 
 class UaItem extends ConsumerWidget {
   const UaItem({super.key});
@@ -370,6 +372,16 @@ class GeneralView extends ConsumerWidget {
     ];
   }
 
+  List<Widget> _islandItems() {
+    return [
+      _appSettingToggle(
+        title: (l) => l.islandEnable,
+        select: (state) => state.islandEnable,
+        update: (state, value) => state.copyWith(islandEnable: value),
+      ),
+    ];
+  }
+
   List<Widget> _requestItems() {
     return [
       const UaItem(),
@@ -431,6 +443,17 @@ class GeneralView extends ConsumerWidget {
             items: _startupItems(appLocalizations),
             footer: appLocalizations.autoRunDesc,
           ),
+          if (system.isAndroid) ...[
+            generateSection(
+              title: appLocalizations.island,
+              items: _islandItems(),
+              footer: appLocalizations.islandDesc,
+            ),
+            generateSection(
+              title: appLocalizations.islandRows,
+              items: const [_IslandItems()],
+            ),
+          ],
           generateSection(
             title: appLocalizations.requests,
             items: _requestItems(),

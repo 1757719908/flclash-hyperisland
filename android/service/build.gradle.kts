@@ -35,6 +35,9 @@ dependencies {
     implementation(project(":common"))
     implementation(libs.gson)
     implementation(libs.androidx.core)
+    // HyperOS validates a focus notification through a hidden ConnectivityManager method;
+    // the bypass library is the supported way to reach it from an unprivileged app.
+    implementation(libs.hidden.api.bypass)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
 }
