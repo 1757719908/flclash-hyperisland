@@ -301,19 +301,22 @@ SharedState sharedState(Ref ref) {
   final allGroups = ref.watch(currentGroupsStateProvider).value;
   final groups = visibleGroups.isNotEmpty ? visibleGroups : allGroups;
   final watchedGroupName = currentProfile.currentGroupName;
-  final preferred = groups.where(
-    (group) =>
-        watchedGroupName != null &&
-        watchedGroupName.isNotEmpty &&
-        group.name == watchedGroupName,
-  ).firstOrNull ?? groups.firstOrNull;
+  final preferred =
+      groups
+          .where(
+            (group) =>
+                watchedGroupName != null &&
+                watchedGroupName.isNotEmpty &&
+                group.name == watchedGroupName,
+          )
+          .firstOrNull ??
+      groups.firstOrNull;
   final islandGroupName = preferred?.name ?? '';
-  final islandNode = ref.watch(selectedProxyNameProvider(islandGroupName)) ?? '';
-  final islandDelay = ref.watch(
-        delayProvider(
-          proxyName: islandGroupName,
-          testUrl: preferred?.testUrl,
-        ),
+  final islandNode =
+      ref.watch(selectedProxyNameProvider(islandGroupName)) ?? '';
+  final islandDelay =
+      ref.watch(
+        delayProvider(proxyName: islandGroupName, testUrl: preferred?.testUrl),
       ) ??
       0;
   final islandNodeCount = islandGroupName.isEmpty
@@ -326,7 +329,8 @@ SharedState sharedState(Ref ref) {
       .primary
       .toARGB32();
   // The alpha byte carries light/dark mode to native: 0xFE = dark, 0xFF = light.
-  final islandColorArgb = (islandColorRaw & 0x00FFFFFF) |
+  final islandColorArgb =
+      (islandColorRaw & 0x00FFFFFF) |
       (brightness == Brightness.dark ? 0xFE000000 : 0xFF000000);
   // Gson deserializes into a signed Kotlin Int via Integer.parseInt, which
   // rejects values above 0x7FFFFFFF. Send the signed 32-bit form.

@@ -80,13 +80,17 @@ String? _clangResourceVersion(Directory llvmRoot) {
     '${Platform.pathSeparator}clang',
   );
   if (!resourceRoot.existsSync()) return null;
-  final versions = resourceRoot
-      .listSync()
-      .whereType<Directory>()
-      .map((entity) => entity.uri.pathSegments.where((part) => part.isNotEmpty).last)
-      .where((name) => int.tryParse(name) != null)
-      .toList()
-    ..sort((a, b) => int.parse(b).compareTo(int.parse(a)));
+  final versions =
+      resourceRoot
+          .listSync()
+          .whereType<Directory>()
+          .map(
+            (entity) =>
+                entity.uri.pathSegments.where((part) => part.isNotEmpty).last,
+          )
+          .where((name) => int.tryParse(name) != null)
+          .toList()
+        ..sort((a, b) => int.parse(b).compareTo(int.parse(a)));
   return versions.isEmpty ? null : versions.first;
 }
 
