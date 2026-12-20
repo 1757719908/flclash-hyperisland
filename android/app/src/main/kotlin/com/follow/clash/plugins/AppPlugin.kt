@@ -24,6 +24,7 @@ import com.follow.clash.common.registerReceiverCompat
 import com.follow.clash.getPackageIconPath
 import com.follow.clash.getPackageLabel
 import com.follow.clash.packages.PackageResolver
+import com.follow.clash.service.island.IslandSelection
 import com.follow.clash.showToast
 import com.google.gson.Gson
 import io.flutter.embedding.engine.plugins.FlutterPlugin
@@ -173,6 +174,36 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
             "moveTaskToBack" -> {
                 activity?.moveTaskToBack(true)
                 result.success(true)
+            }
+
+            // The Hyper Island's row checkboxes and rotation interval live in the same
+            // preferences the island's own buttons read, so both controls stay in sync.
+            "setIslandSelection" -> {
+                @Suppress("UNCHECKED_CAST")
+                val keys = (call.arguments as? List<*>)?.filterIsInstance<String>()
+                    ?: emptyList()
+                IslandSelection.setMetrics(GlobalState.application, keys)
+                result.success(true)
+            }
+
+            "getIslandSelection" -> {
+                result.success(
+                    IslandSelection.read(GlobalState.application).map { it.key },
+                )
+            }
+
+            "setIslandInterval" -> {
+                val seconds = call.argument<Int>("seconds")
+                if (seconds == null) {
+                    result.error("INVALID_ARGUMENT", "seconds is required", null)
+                } else {
+                    IslandSelection.setInterval(GlobalState.application, seconds)
+                    result.success(true)
+                }
+            }
+
+            "getIslandInterval" -> {
+                result.success(IslandSelection.readInterval(GlobalState.application))
             }
 
             "updateExcludeFromRecents" -> {

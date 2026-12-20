@@ -15,6 +15,14 @@ data class SharedState(
     /** Where the controller listens, empty when it is closed. */
     val externalController: String = "",
     val externalControllerCors: Boolean = false,
+    // Xiaomi Hyper Island (超级岛) options, mirrored from the app's settings.
+    val islandEnable: Boolean = true,
+    val islandGroup: String = "",
+    val islandNode: String = "",
+    val islandNodeCount: Int = 0,
+    val islandDelay: Int = 0,
+    // ARGB primary color of the current FlClash theme, for the island's expanded card.
+    val islandColor: Int = 0xFF4C8DFF.toInt(),
 )
 
 /**

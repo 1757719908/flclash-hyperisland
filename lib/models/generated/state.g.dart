@@ -19,6 +19,12 @@ _SharedState _$SharedStateFromJson(Map<String, dynamic> json) => _SharedState(
   mitm: json['mitm'] as bool? ?? false,
   externalController: json['externalController'] as String? ?? '',
   externalControllerCors: json['externalControllerCors'] as bool? ?? false,
+  islandEnable: json['islandEnable'] as bool? ?? false,
+  islandGroup: json['islandGroup'] as String? ?? '',
+  islandNode: json['islandNode'] as String? ?? '',
+  islandNodeCount: (json['islandNodeCount'] as num?)?.toInt() ?? 0,
+  islandDelay: (json['islandDelay'] as num?)?.toInt() ?? 0,
+  islandColor: (json['islandColor'] as num?)?.toInt() ?? -11760129,
 );
 
 Map<String, dynamic> _$SharedStateToJson(_SharedState instance) =>
@@ -33,4 +39,10 @@ Map<String, dynamic> _$SharedStateToJson(_SharedState instance) =>
       'mitm': instance.mitm,
       'externalController': instance.externalController,
       'externalControllerCors': instance.externalControllerCors,
+      'islandEnable': instance.islandEnable,
+      'islandGroup': instance.islandGroup,
+      'islandNode': instance.islandNode,
+      'islandNodeCount': instance.islandNodeCount,
+      'islandDelay': instance.islandDelay,
+      'islandColor': instance.islandColor,
     };

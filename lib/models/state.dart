@@ -180,6 +180,16 @@ abstract class SharedState with _$SharedState {
     /// Where the controller listens, empty when it is closed, for Android's replay.
     @Default('') String externalController,
     @Default(false) bool externalControllerCors,
+    // Xiaomi Hyper Island (超级岛) options, mirrored from the app's settings.
+    @Default(false) bool islandEnable,
+    @Default('') String islandGroup,
+    @Default('') String islandNode,
+    @Default(0) int islandNodeCount,
+    @Default(0) int islandDelay,
+    // ARGB primary color of FlClash's current theme, forwarded to the island.
+    // Signed 32-bit int (Kotlin Int / Gson Integer.parseInt): an unsigned value
+    // above 0x7FFFFFFF makes Gson throw and drops the whole syncState call.
+    @Default(-11760129) int islandColor,
   }) = _SharedState;
 
   factory SharedState.fromJson(Map<String, Object?> json) =>

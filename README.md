@@ -37,11 +37,26 @@ A multi-platform proxy client based on the Concord core. Simple to use, open sou
 - **Backup and restore** through WebDAV or a local file.
 - **Platform touches**: a Quick Settings tile, per-app proxy and Android TV support on Android; a tray menu and
   global hotkeys on the desktop.
+- **Xiaomi HyperIsland (超级岛)** integration for Android on HyperOS 2 and above: live proxy status, selected
+  metrics, and a carousel of nodes, delay and quality. See [Xiaomi Hyper Island](#xiaomi-hyper-island).
 - **Open source and ad-free**, licensed under GPL-3.0.
+
+## Xiaomi Hyper Island
+
+This fork adds Xiaomi Hyper Island (超级岛) support to FlClash 0.9.7 Android. While the FlClash UI is in the
+foreground, the island shows the current connection status, traffic and proxy metrics, and rotates through the
+selected rows; when the app leaves the foreground the island is dismissed.
+
+Settings live in **General settings → Xiaomi Hyper Island**: toggle the island, choose the displayed data rows, and
+set the rotation interval (1 to 10 seconds).
+
+> HyperOS 2 or later is required; other Android devices do not show the island.
 
 ## Download
 
-Get the latest build from [GitHub Releases](https://github.com/concord-net/FlClash/releases/latest), or open the
+Android APKs with the HyperIsland integration, and the matching Windows x64 installer and portable zip, are published
+under [Releases](https://github.com/1757719908/flclash-hyperisland/releases). Upstream builds come from
+[GitHub Releases](https://github.com/concord-net/FlClash/releases/latest), or open the
 [website](https://concord-net.github.io/FlClash#download), which picks the right file for your device.
 
 | Platform | Packages | Notes |

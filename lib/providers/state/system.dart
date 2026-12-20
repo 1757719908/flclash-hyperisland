@@ -260,21 +260,78 @@ HotKeyAction getHotKeyAction(Ref ref, HotAction hotAction) {
 SharedState sharedState(Ref ref) {
   ref.watch(loadedLocaleProvider);
   final developerBuild = ref.watch(isDeveloperBuildProvider);
-  final currentProfileName = ref.watch(
-    currentProfileProvider.select((state) => state?.label ?? ''),
+  final currentProfile = ref.watch(
+    currentProfileProvider.select(
+      (state) => (
+        label: state?.label ?? '',
+        currentGroupName: state?.currentGroupName,
+      ),
+    ),
   );
+  final currentProfileName = currentProfile.label;
   final appSetting = ref.watch(
     appSettingProvider.select(
       (state) => (
         onlyStatisticsProxy: state.onlyStatisticsProxy,
         showStopAction: state.showNotificationStopAction,
+        islandEnable: state.islandEnable,
       ),
     ),
   );
+  // Resolve the active group/node/delay with the same providers the proxies
+  // screen uses, so the island mirrors what the dashboard shows. Watching with
+  // an (possibly empty) key keeps Riverpod's dependency list stable across
+  // rebuilds; empty keys resolve to '' / 0.
+  final visibleGroups = ref.watch(visibleGroupsStateProvider).value;
+  final allGroups = ref.watch(currentGroupsStateProvider).value;
+  final groups = visibleGroups.isNotEmpty ? visibleGroups : allGroups;
+  final watchedGroupName = currentProfile.currentGroupName;
+  final preferred =
+      groups
+          .where(
+            (group) =>
+                watchedGroupName != null &&
+                watchedGroupName.isNotEmpty &&
+                group.name == watchedGroupName,
+          )
+          .firstOrNull ??
+      groups.firstOrNull;
+  final islandGroupName = preferred?.name ?? '';
+  final islandNode =
+      ref.watch(selectedProxyNameProvider(islandGroupName)) ?? '';
+  final islandDelay =
+      ref.watch(
+        delayProvider(proxyName: islandGroupName, testUrl: preferred?.testUrl),
+      ) ??
+      0;
+  final islandNodeCount = islandGroupName.isEmpty
+      ? 0
+      : ref.watch(trayDelaysProvider).of(islandGroupName).length;
+  // The island's highlight color follows the app's current primary color.
+  final brightness = ref.watch(currentBrightnessProvider);
+  final islandColorRaw = ref
+      .watch(genColorSchemeProvider(brightness))
+      .primary
+      .toARGB32();
+  // The alpha byte carries light/dark mode to native: 0xFE = dark, 0xFF = light.
+  final islandColorArgb =
+      (islandColorRaw & 0x00FFFFFF) |
+      (brightness == Brightness.dark ? 0xFE000000 : 0xFF000000);
+  // Gson deserializes into a signed Kotlin Int via Integer.parseInt, which
+  // rejects values above 0x7FFFFFFF. Send the signed 32-bit form.
+  final islandColor = islandColorArgb > 0x7FFFFFFF
+      ? islandColorArgb - 0x100000000
+      : islandColorArgb;
   return SharedState(
     currentProfileName: currentProfileName,
     onlyStatisticsProxy: appSetting.onlyStatisticsProxy,
     showStopAction: appSetting.showStopAction,
+    islandEnable: appSetting.islandEnable,
+    islandGroup: islandGroupName,
+    islandNode: islandNode,
+    islandNodeCount: islandNodeCount,
+    islandDelay: islandDelay,
+    islandColor: islandColor,
     stopText: currentAppLocalizations.stop,
     stopTip: currentAppLocalizations.stopVpn,
     startTip: currentAppLocalizations.startVpn,

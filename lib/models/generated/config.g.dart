@@ -33,6 +33,7 @@ _AppSettingProps _$AppSettingPropsFromJson(
   trafficStatistics: json['trafficStatistics'] as bool? ?? true,
   showNotificationStopAction:
       json['showNotificationStopAction'] as bool? ?? true,
+  islandEnable: json['islandEnable'] as bool? ?? true,
   autoLaunch: json['autoLaunch'] as bool? ?? false,
   silentLaunch: json['silentLaunch'] as bool? ?? false,
   autoRun: json['autoRun'] as bool? ?? false,
@@ -124,6 +125,7 @@ Map<String, dynamic> _$AppSettingPropsToJson(_AppSettingProps instance) =>
       'onlyStatisticsProxy': instance.onlyStatisticsProxy,
       'trafficStatistics': instance.trafficStatistics,
       'showNotificationStopAction': instance.showNotificationStopAction,
+      'islandEnable': instance.islandEnable,
       'autoLaunch': instance.autoLaunch,
       'silentLaunch': instance.silentLaunch,
       'autoRun': instance.autoRun,

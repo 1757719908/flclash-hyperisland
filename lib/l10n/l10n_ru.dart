@@ -1081,6 +1081,41 @@ class AppLocalizationsRu extends AppLocalizations {
   String get showNotificationStopAction => 'Кнопка остановки в уведомлении';
 
   @override
+  String get island => 'Xiaomi Hyper Island';
+
+  @override
+  String get islandDesc =>
+      'Закрепите статистику FlClash в реальном времени на Hyper Island телефонов и планшетов Xiaomi (HyperOS 2 или новее).';
+
+  @override
+  String get islandEnable => 'Показывать данные на Hyper Island';
+
+  @override
+  String get islandShowSpeed => 'Остров: скорость в реальном времени';
+
+  @override
+  String get islandShowConnections => 'Остров: количество соединений';
+
+  @override
+  String get islandShowTraffic => 'Остров: израсходованный трафик';
+
+  @override
+  String get islandShowMode => 'Остров: режим и узел';
+
+  @override
+  String get islandRows => 'Строки данных острова';
+
+  @override
+  String get islandInterval => 'Интервал смены';
+
+  @override
+  String get islandIntervalDesc =>
+      'Секунды между строками при выборе нескольких, от 1 до 10.';
+
+  @override
+  String get islandIntervalError => 'Введите число от 1 до 10';
+
+  @override
   String get pureBlackMode => 'Чисто чёрный режим';
 
   @override

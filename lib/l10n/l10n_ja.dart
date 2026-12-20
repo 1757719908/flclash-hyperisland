@@ -1052,6 +1052,40 @@ class AppLocalizationsJa extends AppLocalizations {
   String get showNotificationStopAction => '通知に停止ボタンを表示';
 
   @override
+  String get island => 'Xiaomi Hyper Island';
+
+  @override
+  String get islandDesc =>
+      'FlClash のライブ統計を Xiaomi のスマートフォン/タブレットの Hyper Island に表示します（HyperOS 2 以降）。';
+
+  @override
+  String get islandEnable => 'Hyper Island にデータを表示';
+
+  @override
+  String get islandShowSpeed => 'アイランド：リアルタイム速度';
+
+  @override
+  String get islandShowConnections => 'アイランド：接続数';
+
+  @override
+  String get islandShowTraffic => 'アイランド：使用流量';
+
+  @override
+  String get islandShowMode => 'アイランド：モードとノード';
+
+  @override
+  String get islandRows => 'アイランドのデータ項目';
+
+  @override
+  String get islandInterval => '切り替え間隔';
+
+  @override
+  String get islandIntervalDesc => '複数選択時、項目を切り替える秒数（1 から 10）。';
+
+  @override
+  String get islandIntervalError => '1 から 10 の数字を入力してください';
+
+  @override
   String get pureBlackMode => 'ピュアブラックモード';
 
   @override

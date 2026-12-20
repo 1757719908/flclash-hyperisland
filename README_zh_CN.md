@@ -33,11 +33,24 @@
 - **Material You 设计，融合 Apple 式交互**：支持动态取色、浅色与深色主题，连续曲率圆角，弹出面板可在几档高度间吸附，布局随屏幕从手机到桌面自适应；界面组件来自 [prism_ui](https://github.com/chen08209/prism_ui)。
 - **备份与恢复**：通过 WebDAV 或本地文件。
 - **平台细节**：Android 上有快捷设置磁贴、分应用代理和 Android TV 支持；桌面端有托盘菜单和全局快捷键。
+- **小米超级岛**：Android 端支持 HyperOS 2 及以上的超级岛，实时显示代理状态与勾选的数据项，并在数据项之间轮播。
+  详见[小米超级岛](#小米超级岛)。
 - **开源无广告**，以 GPL-3.0 协议发布。
+
+## 小米超级岛
+
+本仓库在 FlClash 0.9.7 的 Android 版本上集成了小米超级岛。应用在前台运行时，超级岛显示当前连接状态、流量与
+代理指标，并在已勾选的数据项之间轮播；应用离开前台时超级岛自动消失。
+
+设置入口在**通用设置 → 小米超级岛**：可以开关超级岛、勾选显示的数据项、调整轮播间隔（1 到 10 秒）。
+
+> 需要 HyperOS 2 及以上版本，其他 Android 设备不会显示超级岛。
 
 ## 下载
 
-从 [GitHub Releases](https://github.com/concord-net/FlClash/releases/latest) 获取最新版本，或打开
+带超级岛的 Android APK，以及对应的 Windows x64 安装包与便携版，发布在
+[Releases](https://github.com/1757719908/flclash-hyperisland/releases)。上游版本从
+[GitHub Releases](https://github.com/concord-net/FlClash/releases/latest) 获取，或打开
 [官网](https://concord-net.github.io/FlClash/zh#download)，它会自动为你的设备选好安装包。
 
 | 平台 | 安装包 | 说明 |

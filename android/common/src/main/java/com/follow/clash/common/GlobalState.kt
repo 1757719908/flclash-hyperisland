@@ -11,6 +11,15 @@ import kotlinx.coroutines.SupervisorJob
 object GlobalState : CoroutineScope by CoroutineScope(SupervisorJob() + Dispatchers.Default) {
     const val NOTIFICATION_CHANNEL = "FlClash"
     const val NOTIFICATION_ID = 1
+    // The Super Island card is its own notification on its own channel: HyperOS only
+    // promotes a focus notification posted on a default-importance, silent channel, and
+    // keeping it separate leaves the foreground notification exactly as it was.
+    const val ISLAND_CHANNEL = "FlClashIsland"
+    const val ISLAND_NOTIFICATION_ID = 1001
+    // The "super island unavailable" diagnostic must NOT reuse the island id: a status
+    // notification sitting under 1001 makes IslandStub.isShowing() think the island is
+    // already up and skip publishing, which is why the disconnected island never appeared.
+    const val ISLAND_HINT_NOTIFICATION_ID = 1002
     private const val ANY_PID = 0
     private const val EVERY_EXIT_RECORD = 0
 

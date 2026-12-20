@@ -15,6 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 part 'general/overrides.dart';
 part 'general/port_form.dart';
+part 'general/island_items.dart';
 
 class UaItem extends ConsumerWidget {
   const UaItem({super.key});
@@ -370,6 +371,16 @@ class GeneralView extends ConsumerWidget {
     ];
   }
 
+  List<Widget> _islandItems() {
+    return [
+      _appSettingToggle(
+        title: (l) => l.islandEnable,
+        select: (state) => state.islandEnable,
+        update: (state, value) => state.copyWith(islandEnable: value),
+      ),
+    ];
+  }
+
   List<Widget> _requestItems() {
     return [
       const UaItem(),
@@ -427,6 +438,17 @@ class GeneralView extends ConsumerWidget {
             items: _startupItems(appLocalizations),
             footer: appLocalizations.autoRunDesc,
           ),
+          if (system.isAndroid) ...[
+            generateSection(
+              title: appLocalizations.island,
+              items: _islandItems(),
+              footer: appLocalizations.islandDesc,
+            ),
+            generateSection(
+              title: appLocalizations.islandRows,
+              items: const [_IslandItems()],
+            ),
+          ],
           generateSection(
             title: appLocalizations.requests,
             items: _requestItems(),

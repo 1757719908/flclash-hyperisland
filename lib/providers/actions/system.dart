@@ -41,6 +41,22 @@ class SystemAction extends _$SystemAction {
     return app?.openCertificateSettings(userCredentials: userCredentials);
   }
 
+  Future<List<String>> getIslandSelection() async {
+    return await app?.getIslandSelection() ?? const [];
+  }
+
+  Future<bool> setIslandSelection(List<String> keys) async {
+    return await app?.setIslandSelection(keys) ?? false;
+  }
+
+  Future<int> getIslandInterval() async {
+    return await app?.getIslandInterval() ?? 4;
+  }
+
+  Future<bool> setIslandInterval(int seconds) async {
+    return await app?.setIslandInterval(seconds) ?? false;
+  }
+
   Future<void> handleExit([bool needSave = true]) {
     ref.read(runClockProvider.notifier).endFeedForExit();
     final coordinator = _exitCoordinator ??= SystemExitCoordinator(

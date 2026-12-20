@@ -1081,6 +1081,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get showNotificationStopAction => 'Stop button in notification';
 
   @override
+  String get island => 'Xiaomi Hyper Island';
+
+  @override
+  String get islandDesc =>
+      'Pin FlClash\'s live stats to the Hyper Island on Xiaomi phones and tablets (HyperOS 2 or later).';
+
+  @override
+  String get islandEnable => 'Show data on Hyper Island';
+
+  @override
+  String get islandShowSpeed => 'Island: real-time speed';
+
+  @override
+  String get islandShowConnections => 'Island: connection count';
+
+  @override
+  String get islandShowTraffic => 'Island: traffic used';
+
+  @override
+  String get islandShowMode => 'Island: mode and node';
+
+  @override
+  String get islandRows => 'Island data rows';
+
+  @override
+  String get islandInterval => 'Rotation interval';
+
+  @override
+  String get islandIntervalDesc =>
+      'Seconds between rows when more than one is selected, 1 to 10.';
+
+  @override
+  String get islandIntervalError => 'Enter a number from 1 to 10';
+
+  @override
   String get pureBlackMode => 'Pure black mode';
 
   @override

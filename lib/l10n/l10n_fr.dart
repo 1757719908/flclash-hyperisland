@@ -1093,6 +1093,41 @@ class AppLocalizationsFr extends AppLocalizations {
       'Bouton Arrêter dans la notification';
 
   @override
+  String get island => 'Xiaomi Hyper Island';
+
+  @override
+  String get islandDesc =>
+      'Afficher les statistiques en direct de FlClash dans la Hyper Island des téléphones et tablettes Xiaomi (HyperOS 2 ou ultérieur).';
+
+  @override
+  String get islandEnable => 'Afficher les données dans la Hyper Island';
+
+  @override
+  String get islandShowSpeed => 'Îlot : vitesse en temps réel';
+
+  @override
+  String get islandShowConnections => 'Îlot : nombre de connexions';
+
+  @override
+  String get islandShowTraffic => 'Îlot : trafic utilisé';
+
+  @override
+  String get islandShowMode => 'Îlot : mode et nœud';
+
+  @override
+  String get islandRows => 'Lignes de données de l\'îlot';
+
+  @override
+  String get islandInterval => 'Intervalle de rotation';
+
+  @override
+  String get islandIntervalDesc =>
+      'Secondes entre les lignes quand plusieurs sont sélectionnées, de 1 à 10.';
+
+  @override
+  String get islandIntervalError => 'Entrez un nombre de 1 à 10';
+
+  @override
   String get pureBlackMode => 'Mode noir pur';
 
   @override

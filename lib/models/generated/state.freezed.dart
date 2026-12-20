@@ -4739,7 +4739,7 @@ as String?,
 mixin _$SharedState {
 
  VpnOptions? get vpnOptions; String get stopTip; String get startTip; String get currentProfileName; String get stopText; bool get onlyStatisticsProxy; bool get showStopAction; bool get mitm;/// Where the controller listens, empty when it is closed, for Android's replay.
- String get externalController; bool get externalControllerCors;
+ String get externalController; bool get externalControllerCors; bool get islandEnable; String get islandGroup; String get islandNode; int get islandNodeCount; int get islandDelay; int get islandColor;
 /// Create a copy of SharedState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -4753,20 +4753,20 @@ $SharedStateCopyWith<SharedState> get copyWith => _$SharedStateCopyWithImpl<Shar
 @override
 bool operator ==(Object other) {
   final _this = this as SharedState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SharedState&&(identical(other.vpnOptions, _this.vpnOptions) || other.vpnOptions == _this.vpnOptions)&&(identical(other.stopTip, _this.stopTip) || other.stopTip == _this.stopTip)&&(identical(other.startTip, _this.startTip) || other.startTip == _this.startTip)&&(identical(other.currentProfileName, _this.currentProfileName) || other.currentProfileName == _this.currentProfileName)&&(identical(other.stopText, _this.stopText) || other.stopText == _this.stopText)&&(identical(other.onlyStatisticsProxy, _this.onlyStatisticsProxy) || other.onlyStatisticsProxy == _this.onlyStatisticsProxy)&&(identical(other.showStopAction, _this.showStopAction) || other.showStopAction == _this.showStopAction)&&(identical(other.mitm, _this.mitm) || other.mitm == _this.mitm)&&(identical(other.externalController, _this.externalController) || other.externalController == _this.externalController)&&(identical(other.externalControllerCors, _this.externalControllerCors) || other.externalControllerCors == _this.externalControllerCors));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SharedState&&(identical(other.vpnOptions, _this.vpnOptions) || other.vpnOptions == _this.vpnOptions)&&(identical(other.stopTip, _this.stopTip) || other.stopTip == _this.stopTip)&&(identical(other.startTip, _this.startTip) || other.startTip == _this.startTip)&&(identical(other.currentProfileName, _this.currentProfileName) || other.currentProfileName == _this.currentProfileName)&&(identical(other.stopText, _this.stopText) || other.stopText == _this.stopText)&&(identical(other.onlyStatisticsProxy, _this.onlyStatisticsProxy) || other.onlyStatisticsProxy == _this.onlyStatisticsProxy)&&(identical(other.showStopAction, _this.showStopAction) || other.showStopAction == _this.showStopAction)&&(identical(other.mitm, _this.mitm) || other.mitm == _this.mitm)&&(identical(other.externalController, _this.externalController) || other.externalController == _this.externalController)&&(identical(other.externalControllerCors, _this.externalControllerCors) || other.externalControllerCors == _this.externalControllerCors)&&(identical(other.islandEnable, _this.islandEnable) || other.islandEnable == _this.islandEnable)&&(identical(other.islandGroup, _this.islandGroup) || other.islandGroup == _this.islandGroup)&&(identical(other.islandNode, _this.islandNode) || other.islandNode == _this.islandNode)&&(identical(other.islandNodeCount, _this.islandNodeCount) || other.islandNodeCount == _this.islandNodeCount)&&(identical(other.islandDelay, _this.islandDelay) || other.islandDelay == _this.islandDelay)&&(identical(other.islandColor, _this.islandColor) || other.islandColor == _this.islandColor));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SharedState;
-  return Object.hash(runtimeType,_this.vpnOptions,_this.stopTip,_this.startTip,_this.currentProfileName,_this.stopText,_this.onlyStatisticsProxy,_this.showStopAction,_this.mitm,_this.externalController,_this.externalControllerCors);
+  return Object.hash(runtimeType,_this.vpnOptions,_this.stopTip,_this.startTip,_this.currentProfileName,_this.stopText,_this.onlyStatisticsProxy,_this.showStopAction,_this.mitm,_this.externalController,_this.externalControllerCors,_this.islandEnable,_this.islandGroup,_this.islandNode,_this.islandNodeCount,_this.islandDelay,_this.islandColor);
 }
 
 @override
 String toString() {
   final _this = this as SharedState;
-  return 'SharedState(vpnOptions: ${_this.vpnOptions}, stopTip: ${_this.stopTip}, startTip: ${_this.startTip}, currentProfileName: ${_this.currentProfileName}, stopText: ${_this.stopText}, onlyStatisticsProxy: ${_this.onlyStatisticsProxy}, showStopAction: ${_this.showStopAction}, mitm: ${_this.mitm}, externalController: ${_this.externalController}, externalControllerCors: ${_this.externalControllerCors})';
+  return 'SharedState(vpnOptions: ${_this.vpnOptions}, stopTip: ${_this.stopTip}, startTip: ${_this.startTip}, currentProfileName: ${_this.currentProfileName}, stopText: ${_this.stopText}, onlyStatisticsProxy: ${_this.onlyStatisticsProxy}, showStopAction: ${_this.showStopAction}, mitm: ${_this.mitm}, externalController: ${_this.externalController}, externalControllerCors: ${_this.externalControllerCors}, islandEnable: ${_this.islandEnable}, islandGroup: ${_this.islandGroup}, islandNode: ${_this.islandNode}, islandNodeCount: ${_this.islandNodeCount}, islandDelay: ${_this.islandDelay}, islandColor: ${_this.islandColor})';
 }
 
 
@@ -4777,7 +4777,7 @@ abstract mixin class $SharedStateCopyWith<$Res>  {
   factory $SharedStateCopyWith(SharedState value, $Res Function(SharedState) _then) = _$SharedStateCopyWithImpl;
 @useResult
 $Res call({
- VpnOptions? vpnOptions, String stopTip, String startTip, String currentProfileName, String stopText, bool onlyStatisticsProxy, bool showStopAction, bool mitm, String externalController, bool externalControllerCors
+ VpnOptions? vpnOptions, String stopTip, String startTip, String currentProfileName, String stopText, bool onlyStatisticsProxy, bool showStopAction, bool mitm, String externalController, bool externalControllerCors, bool islandEnable, String islandGroup, String islandNode, int islandNodeCount, int islandDelay, int islandColor
 });
 
 
@@ -4794,7 +4794,7 @@ class _$SharedStateCopyWithImpl<$Res>
 
 /// Create a copy of SharedState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? vpnOptions = freezed,Object? stopTip = null,Object? startTip = null,Object? currentProfileName = null,Object? stopText = null,Object? onlyStatisticsProxy = null,Object? showStopAction = null,Object? mitm = null,Object? externalController = null,Object? externalControllerCors = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? vpnOptions = freezed,Object? stopTip = null,Object? startTip = null,Object? currentProfileName = null,Object? stopText = null,Object? onlyStatisticsProxy = null,Object? showStopAction = null,Object? mitm = null,Object? externalController = null,Object? externalControllerCors = null,Object? islandEnable = null,Object? islandGroup = null,Object? islandNode = null,Object? islandNodeCount = null,Object? islandDelay = null,Object? islandColor = null,}) {
   return _then(SharedState(
 vpnOptions: freezed == vpnOptions ? _self.vpnOptions : vpnOptions // ignore: cast_nullable_to_non_nullable
 as VpnOptions?,stopTip: null == stopTip ? _self.stopTip : stopTip // ignore: cast_nullable_to_non_nullable
@@ -4806,7 +4806,13 @@ as bool,showStopAction: null == showStopAction ? _self.showStopAction : showStop
 as bool,mitm: null == mitm ? _self.mitm : mitm // ignore: cast_nullable_to_non_nullable
 as bool,externalController: null == externalController ? _self.externalController : externalController // ignore: cast_nullable_to_non_nullable
 as String,externalControllerCors: null == externalControllerCors ? _self.externalControllerCors : externalControllerCors // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,islandEnable: null == islandEnable ? _self.islandEnable : islandEnable // ignore: cast_nullable_to_non_nullable
+as bool,islandGroup: null == islandGroup ? _self.islandGroup : islandGroup // ignore: cast_nullable_to_non_nullable
+as String,islandNode: null == islandNode ? _self.islandNode : islandNode // ignore: cast_nullable_to_non_nullable
+as String,islandNodeCount: null == islandNodeCount ? _self.islandNodeCount : islandNodeCount // ignore: cast_nullable_to_non_nullable
+as int,islandDelay: null == islandDelay ? _self.islandDelay : islandDelay // ignore: cast_nullable_to_non_nullable
+as int,islandColor: null == islandColor ? _self.islandColor : islandColor // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 /// Create a copy of SharedState
@@ -4903,10 +4909,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( VpnOptions? vpnOptions,  String stopTip,  String startTip,  String currentProfileName,  String stopText,  bool onlyStatisticsProxy,  bool showStopAction,  bool mitm,  String externalController,  bool externalControllerCors)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( VpnOptions? vpnOptions,  String stopTip,  String startTip,  String currentProfileName,  String stopText,  bool onlyStatisticsProxy,  bool showStopAction,  bool mitm,  String externalController,  bool externalControllerCors,  bool islandEnable,  String islandGroup,  String islandNode,  int islandNodeCount,  int islandDelay,  int islandColor)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SharedState() when $default != null:
-return $default(_that.vpnOptions,_that.stopTip,_that.startTip,_that.currentProfileName,_that.stopText,_that.onlyStatisticsProxy,_that.showStopAction,_that.mitm,_that.externalController,_that.externalControllerCors);case _:
+return $default(_that.vpnOptions,_that.stopTip,_that.startTip,_that.currentProfileName,_that.stopText,_that.onlyStatisticsProxy,_that.showStopAction,_that.mitm,_that.externalController,_that.externalControllerCors,_that.islandEnable,_that.islandGroup,_that.islandNode,_that.islandNodeCount,_that.islandDelay,_that.islandColor);case _:
   return orElse();
 
 }
@@ -4924,10 +4930,10 @@ return $default(_that.vpnOptions,_that.stopTip,_that.startTip,_that.currentProfi
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( VpnOptions? vpnOptions,  String stopTip,  String startTip,  String currentProfileName,  String stopText,  bool onlyStatisticsProxy,  bool showStopAction,  bool mitm,  String externalController,  bool externalControllerCors)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( VpnOptions? vpnOptions,  String stopTip,  String startTip,  String currentProfileName,  String stopText,  bool onlyStatisticsProxy,  bool showStopAction,  bool mitm,  String externalController,  bool externalControllerCors,  bool islandEnable,  String islandGroup,  String islandNode,  int islandNodeCount,  int islandDelay,  int islandColor)  $default,) {final _that = this;
 switch (_that) {
 case _SharedState():
-return $default(_that.vpnOptions,_that.stopTip,_that.startTip,_that.currentProfileName,_that.stopText,_that.onlyStatisticsProxy,_that.showStopAction,_that.mitm,_that.externalController,_that.externalControllerCors);case _:
+return $default(_that.vpnOptions,_that.stopTip,_that.startTip,_that.currentProfileName,_that.stopText,_that.onlyStatisticsProxy,_that.showStopAction,_that.mitm,_that.externalController,_that.externalControllerCors,_that.islandEnable,_that.islandGroup,_that.islandNode,_that.islandNodeCount,_that.islandDelay,_that.islandColor);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -4944,10 +4950,10 @@ return $default(_that.vpnOptions,_that.stopTip,_that.startTip,_that.currentProfi
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( VpnOptions? vpnOptions,  String stopTip,  String startTip,  String currentProfileName,  String stopText,  bool onlyStatisticsProxy,  bool showStopAction,  bool mitm,  String externalController,  bool externalControllerCors)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( VpnOptions? vpnOptions,  String stopTip,  String startTip,  String currentProfileName,  String stopText,  bool onlyStatisticsProxy,  bool showStopAction,  bool mitm,  String externalController,  bool externalControllerCors,  bool islandEnable,  String islandGroup,  String islandNode,  int islandNodeCount,  int islandDelay,  int islandColor)?  $default,) {final _that = this;
 switch (_that) {
 case _SharedState() when $default != null:
-return $default(_that.vpnOptions,_that.stopTip,_that.startTip,_that.currentProfileName,_that.stopText,_that.onlyStatisticsProxy,_that.showStopAction,_that.mitm,_that.externalController,_that.externalControllerCors);case _:
+return $default(_that.vpnOptions,_that.stopTip,_that.startTip,_that.currentProfileName,_that.stopText,_that.onlyStatisticsProxy,_that.showStopAction,_that.mitm,_that.externalController,_that.externalControllerCors,_that.islandEnable,_that.islandGroup,_that.islandNode,_that.islandNodeCount,_that.islandDelay,_that.islandColor);case _:
   return null;
 
 }
@@ -4959,7 +4965,7 @@ return $default(_that.vpnOptions,_that.stopTip,_that.startTip,_that.currentProfi
 @JsonSerializable()
 
 class _SharedState implements SharedState {
-  const _SharedState({this.vpnOptions, required this.stopTip, required this.startTip, required this.currentProfileName, required this.stopText, required this.onlyStatisticsProxy, this.showStopAction = true, this.mitm = false, this.externalController = '', this.externalControllerCors = false});
+  const _SharedState({this.vpnOptions, required this.stopTip, required this.startTip, required this.currentProfileName, required this.stopText, required this.onlyStatisticsProxy, this.showStopAction = true, this.mitm = false, this.externalController = '', this.externalControllerCors = false, this.islandEnable = false, this.islandGroup = '', this.islandNode = '', this.islandNodeCount = 0, this.islandDelay = 0, this.islandColor = -11760129});
   factory _SharedState.fromJson(Map<String, dynamic> json) => _$SharedStateFromJson(json);
 
 @override final  VpnOptions? vpnOptions;
@@ -4973,6 +4979,12 @@ class _SharedState implements SharedState {
 /// Where the controller listens, empty when it is closed, for Android's replay.
 @override@JsonKey() final  String externalController;
 @override@JsonKey() final  bool externalControllerCors;
+@override@JsonKey() final  bool islandEnable;
+@override@JsonKey() final  String islandGroup;
+@override@JsonKey() final  String islandNode;
+@override@JsonKey() final  int islandNodeCount;
+@override@JsonKey() final  int islandDelay;
+@override@JsonKey() final  int islandColor;
 
 /// Create a copy of SharedState
 /// with the given fields replaced by the non-null parameter values.
@@ -4987,18 +4999,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SharedState&&(identical(other.vpnOptions, vpnOptions) || other.vpnOptions == vpnOptions)&&(identical(other.stopTip, stopTip) || other.stopTip == stopTip)&&(identical(other.startTip, startTip) || other.startTip == startTip)&&(identical(other.currentProfileName, currentProfileName) || other.currentProfileName == currentProfileName)&&(identical(other.stopText, stopText) || other.stopText == stopText)&&(identical(other.onlyStatisticsProxy, onlyStatisticsProxy) || other.onlyStatisticsProxy == onlyStatisticsProxy)&&(identical(other.showStopAction, showStopAction) || other.showStopAction == showStopAction)&&(identical(other.mitm, mitm) || other.mitm == mitm)&&(identical(other.externalController, externalController) || other.externalController == externalController)&&(identical(other.externalControllerCors, externalControllerCors) || other.externalControllerCors == externalControllerCors));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SharedState&&(identical(other.vpnOptions, vpnOptions) || other.vpnOptions == vpnOptions)&&(identical(other.stopTip, stopTip) || other.stopTip == stopTip)&&(identical(other.startTip, startTip) || other.startTip == startTip)&&(identical(other.currentProfileName, currentProfileName) || other.currentProfileName == currentProfileName)&&(identical(other.stopText, stopText) || other.stopText == stopText)&&(identical(other.onlyStatisticsProxy, onlyStatisticsProxy) || other.onlyStatisticsProxy == onlyStatisticsProxy)&&(identical(other.showStopAction, showStopAction) || other.showStopAction == showStopAction)&&(identical(other.mitm, mitm) || other.mitm == mitm)&&(identical(other.externalController, externalController) || other.externalController == externalController)&&(identical(other.externalControllerCors, externalControllerCors) || other.externalControllerCors == externalControllerCors)&&(identical(other.islandEnable, islandEnable) || other.islandEnable == islandEnable)&&(identical(other.islandGroup, islandGroup) || other.islandGroup == islandGroup)&&(identical(other.islandNode, islandNode) || other.islandNode == islandNode)&&(identical(other.islandNodeCount, islandNodeCount) || other.islandNodeCount == islandNodeCount)&&(identical(other.islandDelay, islandDelay) || other.islandDelay == islandDelay)&&(identical(other.islandColor, islandColor) || other.islandColor == islandColor));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,vpnOptions,stopTip,startTip,currentProfileName,stopText,onlyStatisticsProxy,showStopAction,mitm,externalController,externalControllerCors);
+    return Object.hash(runtimeType,vpnOptions,stopTip,startTip,currentProfileName,stopText,onlyStatisticsProxy,showStopAction,mitm,externalController,externalControllerCors,islandEnable,islandGroup,islandNode,islandNodeCount,islandDelay,islandColor);
 }
 
 @override
 String toString() {
-    return 'SharedState(vpnOptions: $vpnOptions, stopTip: $stopTip, startTip: $startTip, currentProfileName: $currentProfileName, stopText: $stopText, onlyStatisticsProxy: $onlyStatisticsProxy, showStopAction: $showStopAction, mitm: $mitm, externalController: $externalController, externalControllerCors: $externalControllerCors)';
+    return 'SharedState(vpnOptions: $vpnOptions, stopTip: $stopTip, startTip: $startTip, currentProfileName: $currentProfileName, stopText: $stopText, onlyStatisticsProxy: $onlyStatisticsProxy, showStopAction: $showStopAction, mitm: $mitm, externalController: $externalController, externalControllerCors: $externalControllerCors, islandEnable: $islandEnable, islandGroup: $islandGroup, islandNode: $islandNode, islandNodeCount: $islandNodeCount, islandDelay: $islandDelay, islandColor: $islandColor)';
 }
 
 
@@ -5009,7 +5021,7 @@ abstract mixin class _$SharedStateCopyWith<$Res> implements $SharedStateCopyWith
   factory _$SharedStateCopyWith(_SharedState value, $Res Function(_SharedState) _then) = __$SharedStateCopyWithImpl;
 @override @useResult
 $Res call({
- VpnOptions? vpnOptions, String stopTip, String startTip, String currentProfileName, String stopText, bool onlyStatisticsProxy, bool showStopAction, bool mitm, String externalController, bool externalControllerCors
+ VpnOptions? vpnOptions, String stopTip, String startTip, String currentProfileName, String stopText, bool onlyStatisticsProxy, bool showStopAction, bool mitm, String externalController, bool externalControllerCors, bool islandEnable, String islandGroup, String islandNode, int islandNodeCount, int islandDelay, int islandColor
 });
 
 
@@ -5026,7 +5038,7 @@ class __$SharedStateCopyWithImpl<$Res>
 
 /// Create a copy of SharedState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? vpnOptions = freezed,Object? stopTip = null,Object? startTip = null,Object? currentProfileName = null,Object? stopText = null,Object? onlyStatisticsProxy = null,Object? showStopAction = null,Object? mitm = null,Object? externalController = null,Object? externalControllerCors = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? vpnOptions = freezed,Object? stopTip = null,Object? startTip = null,Object? currentProfileName = null,Object? stopText = null,Object? onlyStatisticsProxy = null,Object? showStopAction = null,Object? mitm = null,Object? externalController = null,Object? externalControllerCors = null,Object? islandEnable = null,Object? islandGroup = null,Object? islandNode = null,Object? islandNodeCount = null,Object? islandDelay = null,Object? islandColor = null,}) {
   return _then(_SharedState(
 vpnOptions: freezed == vpnOptions ? _self.vpnOptions : vpnOptions // ignore: cast_nullable_to_non_nullable
 as VpnOptions?,stopTip: null == stopTip ? _self.stopTip : stopTip // ignore: cast_nullable_to_non_nullable
@@ -5038,7 +5050,13 @@ as bool,showStopAction: null == showStopAction ? _self.showStopAction : showStop
 as bool,mitm: null == mitm ? _self.mitm : mitm // ignore: cast_nullable_to_non_nullable
 as bool,externalController: null == externalController ? _self.externalController : externalController // ignore: cast_nullable_to_non_nullable
 as String,externalControllerCors: null == externalControllerCors ? _self.externalControllerCors : externalControllerCors // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,islandEnable: null == islandEnable ? _self.islandEnable : islandEnable // ignore: cast_nullable_to_non_nullable
+as bool,islandGroup: null == islandGroup ? _self.islandGroup : islandGroup // ignore: cast_nullable_to_non_nullable
+as String,islandNode: null == islandNode ? _self.islandNode : islandNode // ignore: cast_nullable_to_non_nullable
+as String,islandNodeCount: null == islandNodeCount ? _self.islandNodeCount : islandNodeCount // ignore: cast_nullable_to_non_nullable
+as int,islandDelay: null == islandDelay ? _self.islandDelay : islandDelay // ignore: cast_nullable_to_non_nullable
+as int,islandColor: null == islandColor ? _self.islandColor : islandColor // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 
