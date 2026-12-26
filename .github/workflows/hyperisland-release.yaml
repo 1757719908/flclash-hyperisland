@@ -65,6 +65,17 @@ jobs:
           sed "s/^version: .*/version: $VERSION/" pubspec.yaml > pubspec.yaml.tmp
           mv pubspec.yaml.tmp pubspec.yaml
 
+      - name: Decode the release keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [[ -z "$KEYSTORE_BASE64" ]]; then
+            echo "::error::KEYSTORE_BASE64 secret is missing"
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > android/app/keystore.jks
+          chmod 600 android/app/keystore.jks
+
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
@@ -110,7 +121,17 @@ jobs:
       - name: Build Android APK
         env:
           ANDROID_NDK_HOME: ${{ steps.build-ndk.outputs.ndk-path }}
+          FLCLASH_KEYSTORE_FILE: ${{ github.workspace }}/android/app/keystore.jks
+          FLCLASH_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          FLCLASH_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          FLCLASH_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: dart tool/package.dart android --arch arm64 --env stable -v
+
+      - name: Verify APK signing
+        run: |
+          apksigner="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          "$apksigner" verify --print-certs ./dist/*.apk | tee /tmp/apksigner.txt
+          grep -q "CN=FlClash HyperIsland" /tmp/apksigner.txt
 
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v4
@@ -129,7 +150,8 @@ jobs:
           body: |
             FlClash HyperIsland 自动构建（Android arm64）。
 
+            - 源码: 官方 FlClash v0.9.7 + 小米超级岛（HyperIsland）
             - 提交: `${{ github.sha }}`
             - 构建记录: `${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}`
 
-            > 仓库未配置发布签名密钥时使用调试签名，可直接安装。
+            > 使用仓库固定的发布签名密钥构建；从旧版 `com.follow.clash.dev` 升级时需先卸载旧版一次，之后可直接覆盖升级。
