@@ -132,7 +132,8 @@ jobs:
         run: |
           apksigner="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           "$apksigner" verify --print-certs ./dist/*.apk | tee /tmp/apksigner.txt
-          grep -q "Signer #1 certificate DN: CN=FlClash HyperIsland" /tmp/apksigner.txt
+          grep -q "certificate DN: CN=FlClash HyperIsland" /tmp/apksigner.txt
+          ! grep -q "CN=Android Debug" /tmp/apksigner.txt
 
       - name: Fetch official Windows installer
         env:
