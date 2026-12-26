@@ -99,9 +99,9 @@ const _builtReleaseTag = String.fromEnvironment('RELEASE_TAG');
 /// tool/package.dart writes into env.json is what tells it apart.
 ReleaseVersion installedReleaseVersion(
   String packageVersion, {
-  String builtTag = _builtReleaseTag,
+  String? builtTag,
 }) {
-  return ReleaseVersion.tryParse(builtTag) ??
+  return ReleaseVersion.tryParse(builtTag ?? _builtReleaseTag) ??
       ReleaseVersion.tryParse(packageVersion) ??
       const ReleaseVersion(0, 0, 0);
 }

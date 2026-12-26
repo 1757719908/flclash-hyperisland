@@ -35,6 +35,14 @@ final class ReleaseVersion implements Comparable<ReleaseVersion> {
 
   bool get isPrerelease => prerelease.isNotEmpty;
 
+  /// A fork build of an upstream release, tagged `vX.Y.Z-hyperisland[.N]`.
+  bool get isHyperIsland =>
+      prerelease.isNotEmpty && prerelease.first == 'hyperisland';
+
+  /// The upstream `X.Y.Z` release this build is based on, without its
+  /// prerelease suffix.
+  ReleaseVersion get upstreamBase => ReleaseVersion(major, minor, patch);
+
   /// The `-rs.N` tags of the Concord preview stay on GitHub, and semver ranks
   /// them above `-pre.N`, so only the forms the release workflow tags count.
   /// This fork also publishes its own `-hyperisland[.N]` builds.

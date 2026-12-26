@@ -111,11 +111,22 @@ class Request {
   Future<Map<String, dynamic>?> checkForUpdate(
     UpdateChannel channel, {
     required String installedVersion,
+    String? builtTag,
   }) async {
     final release = await newestRelease(channel);
     final remote = ReleaseVersion.tryParse(release['tag_name'] as String);
-    final installed = installedReleaseVersion(installedVersion);
-    return remote != null && remote > installed ? release : null;
+    final installed = installedReleaseVersion(
+      installedVersion,
+      builtTag: builtTag,
+    );
+    if (remote == null) return null;
+    if (installed.isHyperIsland) {
+      // HyperIsland tags sit on top of an upstream release, so `-hyperisland.N`
+      // ranks below that same upstream version in semver. Compare base versions:
+      // the same upstream version is current, a newer one still prompts.
+      return remote.upstreamBase > installed.upstreamBase ? release : null;
+    }
+    return remote > installed ? release : null;
   }
 
   Future<Map<String, dynamic>> newestRelease(UpdateChannel channel) {

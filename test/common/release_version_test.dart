@@ -71,6 +71,14 @@ void main() {
       expect(_v('v1.2.0').isPrerelease, isFalse);
     });
 
+    test('marks HyperIsland builds and keeps their upstream base', () {
+      final fork = _v('v1.2.0-hyperisland.2');
+      expect(fork.isHyperIsland, isTrue);
+      expect(fork.upstreamBase.toString(), 'v1.2.0');
+      expect(_v('v1.2.0-pre.3').isHyperIsland, isFalse);
+      expect(_v('v1.2.0').isHyperIsland, isFalse);
+    });
+
     test('accepts a version without the v and rejects what is no tag', () {
       expect(_v('1.2.3').compareTo(_v('v1.2.3')), 0);
       expect(ReleaseVersion.tryParse('latest'), isNull);
