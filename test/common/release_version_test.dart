@@ -49,10 +49,12 @@ void main() {
       );
     });
 
-    test('publishes only a release and a numbered pre', () {
+    test('publishes releases, numbered pres and hyperisland builds', () {
       expect(_v('v1.2.0').isPublished, isTrue);
       expect(_v('v1.2.0-pre.1').isPublished, isTrue);
       expect(_v('v1.2.0-pre.1+2').isPublished, isTrue);
+      expect(_v('v1.2.0-hyperisland').isPublished, isTrue);
+      expect(_v('v1.2.0-hyperisland.1').isPublished, isTrue);
       for (final tag in [
         'v1.2.0+1',
         'v1.2.0-rs.1',
