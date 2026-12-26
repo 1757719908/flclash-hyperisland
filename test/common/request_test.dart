@@ -521,18 +521,21 @@ void main() {
       );
     });
 
-    test('an official prerelease is still offered its stable release', () async {
-      final request = requestAnswering('v0.9.7');
+    test(
+      'an official prerelease is still offered its stable release',
+      () async {
+        final request = requestAnswering('v0.9.7');
 
-      expect(
-        await request.checkForUpdate(
-          UpdateChannel.stable,
-          installedVersion: '0.9.7',
-          builtTag: 'v0.9.7-pre.1',
-        ),
-        {'tag_name': 'v0.9.7'},
-      );
-    });
+        expect(
+          await request.checkForUpdate(
+            UpdateChannel.stable,
+            installedVersion: '0.9.7',
+            builtTag: 'v0.9.7-pre.1',
+          ),
+          {'tag_name': 'v0.9.7'},
+        );
+      },
+    );
   });
 
   test('releaseTagsOfFeed reads every entry and decodes the tag', () {
