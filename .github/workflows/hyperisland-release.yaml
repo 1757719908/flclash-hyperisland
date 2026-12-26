@@ -56,6 +56,7 @@ jobs:
           fi
           echo "version=$name+$build" >> "$GITHUB_OUTPUT"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "base=$name" >> "$GITHUB_OUTPUT"
           echo "$TAG builds $name+$build"
 
       - name: Apply the tag's version
@@ -73,7 +74,7 @@ jobs:
             echo "::error::KEYSTORE_BASE64 secret is missing"
             exit 1
           fi
-          echo "$KEYSTORE_BASE64" | base64 -d > android/app/keystore.jks
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > android/app/keystore.jks
           chmod 600 android/app/keystore.jks
 
       - name: Setup Java
@@ -131,7 +132,18 @@ jobs:
         run: |
           apksigner="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           "$apksigner" verify --print-certs ./dist/*.apk | tee /tmp/apksigner.txt
-          grep -q "CN=FlClash HyperIsland" /tmp/apksigner.txt
+          grep -q "Signer #1 certificate DN: CN=FlClash HyperIsland" /tmp/apksigner.txt
+
+      - name: Fetch official Windows installer
+        env:
+          BASE: ${{ steps.tag.outputs.base }}
+        run: |
+          tag="v${BASE}"
+          exe="FlClash-${BASE}-windows-amd64-setup.exe"
+          sums="FlClash-${BASE}-SHA256SUMS"
+          curl -fsSL --retry 3 -o "dist/$exe" "https://github.com/concord-net/FlClash/releases/download/${tag}/${exe}"
+          curl -fsSL --retry 3 -o "dist/$sums" "https://github.com/concord-net/FlClash/releases/download/${tag}/${sums}"
+          (cd dist && grep "$exe" "$sums" | sha256sum -c -)
 
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v4
@@ -145,13 +157,16 @@ jobs:
         with:
           tag_name: ${{ steps.tag.outputs.tag }}
           name: FlClash ${{ steps.tag.outputs.tag }} HyperIsland
-          files: ./dist/*.apk
+          files: |
+            ./dist/*.apk
+            ./dist/FlClash-*-windows-amd64-setup.exe
           fail_on_unmatched_files: true
           body: |
             FlClash HyperIsland 自动构建（Android arm64）。
 
             - 源码: 官方 FlClash v0.9.7 + 小米超级岛（HyperIsland）
+            - 官方 Windows 64 位安装包: `FlClash-${{ steps.tag.outputs.base }}-windows-amd64-setup.exe`（原版，不含超级岛）
             - 提交: `${{ github.sha }}`
             - 构建记录: `${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}`
 
-            > 使用仓库固定的发布签名密钥构建；从旧版 `com.follow.clash.dev` 升级时需先卸载旧版一次，之后可直接覆盖升级。
+            > Android 版使用仓库固定的发布签名密钥构建；从旧版 `com.follow.clash.dev` 升级时需先卸载旧版一次，之后可直接覆盖升级。
