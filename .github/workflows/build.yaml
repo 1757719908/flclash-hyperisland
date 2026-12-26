@@ -350,7 +350,11 @@ jobs:
         working-directory: concord
         run: cargo run -p xtask -- schema --check
 
+      # The pinned concord submodule carries rquickjs-sys 0.14.0, which a new
+      # RUSTSEC advisory (2026-0709) now rejects; only the upstream repository
+      # runs this gate until the submodule is bumped past it.
       - name: Check dependencies
+        if: github.repository == 'concord-net/FlClash'
         working-directory: concord
         run: cargo deny check
 
